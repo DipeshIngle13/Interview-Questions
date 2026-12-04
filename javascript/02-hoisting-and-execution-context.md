@@ -113,6 +113,39 @@ const sayOk = () => {};
 ## ❓ Questions the Interviewer Can Ask
 
 <details>
+<summary><b>A function and a variable have the same name. Which gets printed first?</b></summary>
+
+```js
+console.log(foo);
+var foo = "I am a variable";
+function foo() { return "I am a function"; }
+console.log(foo);
+```
+
+**Output:**
+```
+ƒ foo() { return "I am a function"; }
+I am a variable
+```
+
+- **Creation phase:** the function wins, so the box holds the function (a `var` alone never overwrites a function)
+- **Execution phase:** `var foo = "..."` is an assignment, so it overwrites the function
+- A log **before** the assignment → **function**; a log **after** it → **variable value**
+
+**Variations:**
+```js
+var foo;
+function foo() {}
+console.log(foo); // ƒ foo() {}  → no assignment, function stays
+
+let foo = 10;
+function foo() {} // ❌ SyntaxError: let doesn't allow redeclaration
+```
+
+**Say:** "In the creation phase the function declaration takes priority over `var`, so a log before the assignment prints the function. When execution reaches the assignment, it overwrites the function, so a log after it prints the value. With `let`, it would be a SyntaxError."
+</details>
+
+<details>
 <summary><b>Is the code physically moved to the top?</b></summary>
 
 No. In the creation phase, the engine registers declarations in memory before executing anything. "Moved to the top" is just a way of describing the effect.
