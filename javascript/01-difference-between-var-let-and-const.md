@@ -1,5 +1,35 @@
 # What is the difference between var, let and const?
 
+## 🗣️ How I'd Explain It in the Interview
+
+"`var`, `let` and `const` are all used to declare variables in JavaScript, but they behave differently in four main areas: scope, hoisting, redeclaration and reassignment.
+
+**First, scope.**
+- `var` is function-scoped, so it's visible anywhere inside the function, even outside the block where it was declared.
+- `let` is block-scoped, so it only exists inside the curly braces where it's declared.
+- `const` is also block-scoped, just like `let`.
+
+**Second, hoisting.** All three are hoisted, but differently.
+- `var` is hoisted and initialized with `undefined`, so if I access it before the declaration, I get `undefined` instead of an error.
+- `let` is hoisted but not initialized. It stays in the Temporal Dead Zone, and accessing it early throws a ReferenceError.
+- `const` behaves the same as `let` here.
+
+**Third, redeclaration.**
+- `var` can be redeclared in the same scope, which can silently overwrite values in large files.
+- `let` and `const` can't be redeclared. That's a SyntaxError.
+
+**Fourth, reassignment.**
+- `var` and `let` can be reassigned.
+- `const` can't be reassigned, and it must be initialized when it's declared. One important point: `const` protects the binding, not the value. So if a `const` holds an object or an array, I can still change its contents, like pushing to the array. If I need real immutability, I'd use something like `Object.freeze`.
+
+There's also a small difference at the global level: a top-level `var` becomes a property of the `window` object, while `let` and `const` don't.
+
+A classic example that shows the scope difference is a loop with `setTimeout`. With `var`, it prints `3 3 3`, because there's only one shared variable, and by the time the callbacks run the loop has finished. With `let`, it prints `0 1 2`, because each iteration gets its own copy of the variable.
+
+**In my projects**, I use `const` by default, `let` only when the value really needs to change, and I avoid `var` completely. It makes the code more predictable, and errors show up clearly instead of failing silently."
+
+---
+
 ## 📋 Comparison
 
 | Feature | `var` | `let` | `const` |
@@ -10,25 +40,6 @@
 | Reassign | ✅ | ✅ | ❌ TypeError |
 | Initializer required | ❌ | ❌ | ✅ |
 | `window` property | ✅ | ❌ | ❌ |
-
-## 🎯 Interview Answer
-
-**Scope**
-- `var` → function-scoped
-- `let` → block-scoped
-- `const` → block-scoped
-
-**Hoisting**
-- `var` → hoisted and set to `undefined`, so early access gives `undefined`
-- `let` → hoisted but in TDZ, so early access throws ReferenceError
-- `const` → hoisted but in TDZ, so early access throws ReferenceError
-
-**Reassignment**
-- `var` → can reassign
-- `let` → can reassign
-- `const` → cannot reassign, but object/array contents can change (protects the **binding**, not the **value**)
-
-**In practice:** `const` by default, `let` when the value changes, never `var`.
 
 ## 💻 Key Examples
 
@@ -61,6 +72,61 @@ for (let i = 0; i < 3; i++) setTimeout(() => console.log(i)); // 0 1 2
 - `let`/`const` **are** hoisted. They're just not initialized (TDZ)
 - **Redeclare** = `let x; let x;` | **Reassign** = `x = 5`
 - `for (const i = 0; i < 3; i++)` ❌ fails | `for (const item of arr)` ✅ works
+
+## ❓ Questions the Interviewer Can Ask
+
+<details>
+<summary><b>Are let and const hoisted?</b></summary>
+
+Yes. They're hoisted but not initialized, so they stay in the TDZ until their declaration line. Proof:
+
+```js
+let x = "outer";
+function f() {
+  console.log(x); // ReferenceError, not "outer"
+  let x = "inner";
+}
+```
+If the inner `x` weren't hoisted, this would print `"outer"`.
+</details>
+
+<details>
+<summary><b>If a const object can be changed, what's the point of const?</b></summary>
+
+It guarantees the **reference** never changes, so the code is easier to reason about, and accidental reassignment is prevented. For real immutability, use `Object.freeze` (shallow), spread-based updates, or Immer.
+</details>
+
+<details>
+<summary><b>How was the loop problem solved before let?</b></summary>
+
+With an IIFE that creates a new scope for each iteration:
+
+```js
+for (var i = 0; i < 3; i++) {
+  (function (j) {
+    setTimeout(() => console.log(j));
+  })(i);
+}
+```
+</details>
+
+<details>
+<summary><b>Why wasn't var simply fixed instead of adding let?</b></summary>
+
+Backward compatibility. Changing `var` would break millions of existing websites.
+</details>
+
+<details>
+<summary><b>Is there a performance difference?</b></summary>
+
+No meaningful difference. Choose based on correctness and readability.
+</details>
+
+<details>
+<summary><b>"const makes things immutable, so use it everywhere." Do you agree?</b></summary>
+
+"I agree with using `const` by default, but not with the reason. `const` makes the **binding** immutable, not the **value**: I can still change an object's properties. For real immutability I'd use `Object.freeze` or Immer. And when a value really needs to change, `let` is the right choice."
+</details>
 
 ## 📝 Practice
 
