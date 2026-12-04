@@ -1,0 +1,4 @@
+# What is CORS?
+
+**Answer:**
+
